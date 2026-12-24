@@ -1,0 +1,209 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>token foundry</title>
+<style>html,body{margin:0;background:#888}canvas{display:block}</style>
+<canvas id="out"></canvas>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module">
+// The token foundry: coins (tokens) roll along a looped track through four gates.
+// Fewer leave each gate; what is kept rolls back to warm the next task.
+// ?theme=light|dark  ?shot=hero  ?frames=192  ?post=1 (send frames to the render server)
+import * as THREE from 'three';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
+
+const q = new URLSearchParams(location.search);
+const THEME = q.get('theme') || 'light', SHOT = q.get('shot') || 'hero';
+const FRAMES = +(q.get('frames') || 192), POST = q.get('post') === '1';
+const W = 1280, H = SHOT === 'hero' ? 640 : 420, SS = 2, LOOP = 8;
+
+const T = {
+  light: { bg: '#f5f5f7', ink: '#1d1d1f', ink2: '#5f5f64', track: '#2b2d35', rail: '#3d404a', gate: '#f4f4f7',
+           coin: '#d1440b', coinFace: '#b8390a', atext: '#a83a0b', shadow: 0.26, env: 0.95, key: 2.8 },
+  dark:  { bg: '#0d1117', ink: '#f0f6fc', ink2: '#a3adb8', track: '#262c36', rail: '#3a424e', gate: '#e6edf3',
+           coin: '#f26a32', coinFace: '#d9541f', atext: '#f58a5c', shadow: 0.5, env: 0.55, key: 2.2 },
+}[THEME];
+
+// ---------- renderer and light
+const gl = document.createElement('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W * SS, H * SS, false);
+renderer.setClearColor(T.bg);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = THEME === 'light' ? 1.05 : 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = T.env;
+scene.add(new THREE.HemisphereLight('#ffffff', THEME === 'light' ? '#d8d8e0' : '#10141a', THEME === 'light' ? 0.9 : 0.35));
+const key = new THREE.DirectionalLight('#fff4e8', T.key);
+key.position.set(-6, 11, 7);
+key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096);
+Object.assign(key.shadow.camera, { left: -12, right: 12, top: 8, bottom: -8, near: 1, far: 40 });
+key.shadow.radius = 7; key.shadow.bias = -0.0004;
+scene.add(key);
+const fill = new THREE.DirectionalLight('#dfe8ff', 0.5); fill.position.set(8, 5, -6); scene.add(fill);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: T.shadow }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+// ---------- the path: inlet, front run (gates), right turn, back run, left turn
+const R = 1.7, X0 = -5, X1 = 5, IN = 5;
+const SEG = [IN, X1 - X0, Math.PI * R, X1 - X0, Math.PI * R];
+const LEN = SEG.reduce((a, b) => a + b, 0);
+function at(s) {                       // -> position and heading on the path
+  let d = s;
+  if (d < SEG[0]) return { x: X0 - IN + d, z: R, a: 0 };
+  d -= SEG[0]; if (d < SEG[1]) return { x: X0 + d, z: R, a: 0 };
+  d -= SEG[1]; if (d < SEG[2]) { const t = d / R; return { x: X1 + Math.sin(t) * R, z: Math.cos(t) * R, a: t }; }
+  d -= SEG[2]; if (d < SEG[3]) return { x: X1 - d, z: -R, a: Math.PI };
+  d -= SEG[3]; const t = d / R; return { x: X0 - Math.sin(t) * R, z: -Math.cos(t) * R, a: Math.PI + t };
+}
+const GX = [-3.6, -1.2, 1.2, 3.6];
+const GS = GX.map(x => IN + (x - X0));
+
+// ---------- track
+const trackMat = new THREE.MeshStandardMaterial({ color: T.track, roughness: 0.55 });
+const railMat = new THREE.MeshStandardMaterial({ color: T.rail, roughness: 0.4 });
+function ring(r0, r1, h, mat) {
+  const sh = new THREE.Shape();
+  sh.moveTo(X0, -r1); sh.lineTo(X1, -r1); sh.absarc(X1, 0, r1, -Math.PI / 2, Math.PI / 2, false);
+  sh.lineTo(X0, r1); sh.absarc(X0, 0, r1, Math.PI / 2, Math.PI * 1.5, false);
+  const ho = new THREE.Path();
+  ho.moveTo(X0, -r0); ho.lineTo(X1, -r0); ho.absarc(X1, 0, r0, -Math.PI / 2, Math.PI / 2, false);
+  ho.lineTo(X0, r0); ho.absarc(X0, 0, r0, Math.PI / 2, Math.PI * 1.5, false);
+  sh.holes.push(ho);
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false, curveSegments: 48 }), mat);
+  m.rotation.x = -Math.PI / 2; m.castShadow = m.receiveShadow = true; return m;
+}
+scene.add(ring(R - 0.42, R + 0.42, 0.08, trackMat));
+const plinth = ring(R - 0.62, R + 0.62, 0.02, railMat); plinth.position.y = -0.001; scene.add(plinth);
+scene.add(ring(R - 0.5, R - 0.42, 0.16, railMat), ring(R + 0.42, R + 0.5, 0.16, railMat));
+const inlet = new THREE.Mesh(new RoundedBoxGeometry(IN + 6, 0.08, 0.84, 2, 0.03), trackMat);
+inlet.position.set(X0 - (IN + 6) / 2 + 0.2, 0.04, R); inlet.castShadow = inlet.receiveShadow = true; scene.add(inlet);
+
+// ---------- gates
+const gateMat = new THREE.MeshPhysicalMaterial({ color: T.gate, roughness: 0.32, metalness: 0.1, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+const glow = GX.map(() => new THREE.MeshStandardMaterial({ color: T.coin, emissive: T.coin, emissiveIntensity: 0.6, roughness: 0.4 }));
+const lamps = [];
+GX.forEach((x, i) => {
+  const g = new THREE.Group(); g.position.set(x, 0, R);
+  const hgt = 1.7, post = new RoundedBoxGeometry(0.26, hgt, 0.26, 4, 0.07);
+  for (const z of [-0.78, 0.78]) { const p = new THREE.Mesh(post, gateMat); p.position.set(0, hgt / 2, z); g.add(p); }
+  const top = new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.3, 1.86, 4, 0.08), gateMat); top.position.y = hgt; g.add(top);
+  const strip = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.06, 1.2, 2, 0.02), glow[i]); strip.position.y = hgt - 0.17; g.add(strip);
+  g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  const lamp = new THREE.PointLight(T.coin, 0, 4.5, 1.6); lamp.position.set(0, hgt - 0.45, 0); g.add(lamp); lamps.push(lamp);
+  scene.add(g);
+});
+
+// ---------- coins
+// exit gate per token in a cycle of 16: 7 leave at gate 1, 4 at gate 2, 2 at gate 3, 3 are kept (0).
+const CR = 0.4, EXIT = [1, 2, 1, 0, 1, 3, 2, 1, 0, 1, 2, 1, 3, 2, 1, 0];
+const DT = LOOP / EXIT.length, LIFE = 12, V = LEN / LIFE, ALIVE = Math.ceil(LIFE / DT) + 1;
+const coinMat = new THREE.MeshPhysicalMaterial({ color: T.coin, roughness: 0.22, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.12 });
+const faceMat = new THREE.MeshPhysicalMaterial({ color: T.coinFace, roughness: 0.35, metalness: 0.3, clearcoat: 0.6 });
+const warmMat = coinMat.clone(); warmMat.emissive = new THREE.Color(T.coin); warmMat.emissiveIntensity = THEME === 'light' ? 0.35 : 0.7;
+function coin() {
+  const g = new THREE.Group(), spin = new THREE.Group();
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(CR, CR, 0.13, 64, 1), coinMat);
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(CR * 0.78, CR * 0.78, 0.145, 64, 1), faceMat);
+  const dot = new THREE.Mesh(new THREE.CylinderGeometry(CR * 0.2, CR * 0.2, 0.16, 32, 1), coinMat);
+  dot.position.x = CR * 0.42;                                    // off-centre stud, so the roll is visible
+  spin.add(rim, face, dot); spin.rotation.x = Math.PI / 2;      // axis along z when heading +x
+  g.add(spin); g.userData = { spin, rim };
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  scene.add(g); return g;
+}
+const coins = Array.from({ length: ALIVE }, coin);
+const ease = t => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+
+// ---------- camera per shot
+const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const close = i => t => { const a = Math.sin(t / LOOP * Math.PI * 2); cam.position.set(GX[i] - 3.4 + 0.4 * a, 3.5, R + 4.8); cam.lookAt(GX[i] + 1.3, 1.75, R); };
+const SHOTS = {
+  g1: close(0), g2: close(1), g3: close(2), g4: close(3),
+  hero: t => { const a = Math.sin(t / LOOP * Math.PI * 2); cam.position.set(0.9 * a, 10.2, 12.8); cam.lookAt(0.1 * a, 1.25, 0); },
+};
+
+function update(t) {
+  const pulse = [0, 0, 0, 0];
+  const first = Math.floor((t - LIFE) / DT);
+  for (let j = 0; j < ALIVE; j++) {
+    const n = first + j, c = coins[j], age = t - n * DT;
+    if (age < 0 || age > LIFE) { c.visible = false; continue; }
+    const ex = EXIT[((n % EXIT.length) + EXIT.length) % EXIT.length];
+    let s = age * V, lift = 0, sc = 1;
+    if (ex > 0 && s >= GS[ex - 1]) {                              // saved at this gate: rise into it and go
+      const k = (s - GS[ex - 1]) / (V * 0.55);
+      if (k >= 1) { c.visible = false; continue; }
+      pulse[ex - 1] = Math.max(pulse[ex - 1], 1 - k);
+      s = GS[ex - 1] + Math.min(s - GS[ex - 1], 0.25); lift = ease(k) * 1.15; sc = 1 - ease(k);
+    }
+    const p = at(Math.min(s, LEN - 0.001));
+    const inS = Math.min(1, age / 0.5), outS = ex === 0 ? Math.min(1, (LIFE - age) / 0.6) : 1;
+    c.visible = true;
+    c.position.set(p.x, 0.08 + CR + lift, p.z);
+    c.rotation.y = -p.a;
+    c.userData.spin.rotation.y = -s / CR + lift * 5;
+    c.scale.setScalar(Math.max(0.0001, sc * ease(inS) * ease(outS)));
+    c.userData.rim.material = (ex === 0 && s > GS[3] + 0.6) ? warmMat : coinMat;
+  }
+  glow.forEach((m, i) => { m.emissiveIntensity = 0.9 + 3.2 * pulse[i]; lamps[i].intensity = 2 + 16 * pulse[i]; });
+  SHOTS[SHOT](t);
+  cam.updateMatrixWorld();
+}
+
+// ---------- 2D layer: type over the film
+const out = document.getElementById('out'); out.width = W; out.height = H;
+const ctx = out.getContext('2d');
+const FONT = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", sans-serif';
+function project(x, y, z) { const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }
+const STAGE = { g1: ['Shrink what goes in', 'Fewer tokens reach the model.'], g2: ["Don't call twice", 'A repeated call is answered from cache.'],
+  g3: ['Run it the same way twice', 'Same steps, same result, with a receipt.'], g4: ['Keep what happened', 'Every run is traced and warms the next one.'] };
+const LABELS = [['shrink what', 'goes in'], ["don't call", 'twice'], ['run it the same', 'way twice'], ['keep what', 'happened']];
+function overlay() {
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(gl, 0, 0, W, H);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  if (STAGE[SHOT]) {
+    ctx.fillStyle = T.ink; ctx.font = `600 54px ${FONT}`; ctx.letterSpacing = '-1.4px'; ctx.fillText(STAGE[SHOT][0], 48, 86);
+    ctx.fillStyle = T.ink2; ctx.font = `400 26px ${FONT}`; ctx.letterSpacing = '-0.2px'; ctx.fillText(STAGE[SHOT][1], 50, 126);
+    return;
+  }
+  ctx.fillStyle = T.ink; ctx.font = `600 84px ${FONT}`; ctx.letterSpacing = '-2.4px';
+  ctx.fillText('Karthick Raja M', 56, 124);
+  ctx.fillStyle = T.ink2; ctx.font = `400 31px ${FONT}`; ctx.letterSpacing = '-0.3px';
+  ctx.fillText('Applied LLM research, built for production.', 58, 174);
+  ctx.textAlign = 'center';
+  GX.forEach((x, i) => {
+    const [px, py] = project(x, 0, R + 1.55);
+    ctx.fillStyle = T.ink; ctx.font = `600 25px ${FONT}`; ctx.letterSpacing = '-0.4px';
+    ctx.fillText(LABELS[i][0], px, py); ctx.fillText(LABELS[i][1], px, py + 30);
+  });
+  const [bx, by] = project(0, 0, -R - 1.7);
+  ctx.fillStyle = T.atext; ctx.font = `600 24px ${FONT}`;
+  ctx.fillText('the next task starts warmer', bx, by);
+}
+
+function frame(i) { update(i / FRAMES * LOOP); renderer.render(scene, cam); overlay(); }
+
+if (POST) {
+  (async () => {
+    for (let i = 0; i < FRAMES; i++) {
+      frame(i);
+      const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+      await fetch(`/frame?set=${SHOT}-${THEME}&i=${i}`, { method: 'POST', body: blob });
+      document.title = `frame ${i + 1}/${FRAMES}`;
+    }
+    document.title = 'done';
+  })();
+} else {
+  const t0 = performance.now();
+  (function loop() { frame(((performance.now() - t0) / 1000 * FRAMES / LOOP) % FRAMES); requestAnimationFrame(loop); })();
+}
+</script>
