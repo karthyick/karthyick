@@ -1,6 +1,11 @@
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/hero-still.png"/>
-  <img src="assets/film/hero.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A film on black: a rain of tokens gathers into the name and a portrait drawn in points of light. 9 PyPI packages, 8 VS Code extensions, the EFA paper, a 24.5M-parameter LLM."/>
+  <img src="assets/film/hero.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A film on black: a rain of tokens gathers into the name, and a wide funnel of tokens narrows into one thin bright stream. 9 PyPI packages, 8 VS Code extensions, the EFA paper, a 24.5M-parameter LLM."/>
+</picture>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/stats-still.png"/>
+  <img src="assets/film/stats.webp" width="100%" alt="36K+ total downloads, 9 PyPI packages, 8 VS Code extensions, 96.2% all-pass on MT-Bench for the EFA paper."/>
 </picture>
 
 Lead AI/ML Engineer at Appian, in Chennai. **36,190+ downloads** across **9 PyPI packages** (30K+) and **8 VS Code extensions** (5.6K+ installs), the **EFA paper** (96.2% all-pass on MT-Bench), and a 24.5M-parameter LLM trained from scratch.
