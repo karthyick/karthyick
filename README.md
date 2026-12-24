@@ -1,8 +1,6 @@
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/hero-dark-still.png"/>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/hero-light-still.png"/>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/film/hero-dark.webp"/>
-  <img src="assets/film/hero-light.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A 3D film: tokens roll as coins along a looped track through four gates (shrink what goes in, don't call twice, run it the same way twice, keep what happened). Fewer leave each gate, and what is kept rolls back to warm the next task."/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/hero-still.png"/>
+  <img src="assets/film/hero.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A film on black: a rain of tokens gathers into the name and a portrait drawn in points of light. 9 PyPI packages, 8 VS Code extensions, the EFA paper, a 24.5M-parameter LLM."/>
 </picture>
 
 Lead AI/ML Engineer at Appian, in Chennai. **9 PyPI packages** with 30K+ downloads, **8 VS Code extensions** with 5.6K+ installs, the **EFA paper** (96.2% all-pass on MT-Bench), and a 24.5M-parameter LLM trained from scratch.
@@ -12,45 +10,35 @@ Lead AI/ML Engineer at Appian, in Chennai. **9 PyPI packages** with 30K+ downloa
 An agent loop leaks tokens at every stage, and none of those stages is observable by default. Each package below is one stage made cheap, or made visible, and they compose. Most agent stacks throw the run away. This one feeds it back.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g1-dark-still.png"/>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g1-light-still.png"/>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g1-dark.webp"/>
-  <img src="assets/film/g1-light.webp" width="100%" alt="Stage 1, shrink what goes in: coins reach the first gate and many lift away before the model."/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/loop-still.png"/>
+  <img src="assets/film/loop.webp" width="100%" alt="One stream of tokens runs through four stages: 01 shrink what goes in, 02 do not call twice, 03 run it the same way twice, 04 keep what happened."/>
 </picture>
+
+**01 Shrink what goes in**
 
 - [**context-rainbow**](https://pypi.org/project/context-rainbow/) · [source](https://github.com/karthyick/context-rainbow). Color-aware context routing: progressive knowledge loading, not bulk stuffing
 - [**distill-json**](https://pypi.org/project/distill-json/) · [source](https://github.com/karthyick/DISTILL). Lossless JSON compression for LLM payloads: 60 to 85% token reduction, 6.6× ratio
 - [**rubricon**](https://pypi.org/project/rubricon/). Specification-first generation: write the rubric, then generate against it
 - [**tokless**](https://pypi.org/project/tokless/). Lossless token compression for knowledge docs and agent skills: fewer tokens in, the exact original back
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g2-dark-still.png"/>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g2-light-still.png"/>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g2-dark.webp"/>
-  <img src="assets/film/g2-light.webp" width="100%" alt="Stage 2, don't call twice: repeated coins lift away at the second gate, answered from cache."/>
-</picture>
+**02 Don't call twice**
 
 - [**semantic-llm-cache**](https://pypi.org/project/semantic-llm-cache/) · [source](https://github.com/karthyick/prompt-cache). Cache by meaning, not by string: one decorator, 20 to 40% of calls never leave
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g3-dark-still.png"/>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g3-light-still.png"/>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g3-dark.webp"/>
-  <img src="assets/film/g3-light.webp" width="100%" alt="Stage 3, run it the same way twice: the third gate glows as a run passes the same way again."/>
-</picture>
+**03 Run it the same way twice**
 
 - [**auto-any**](https://pypi.org/project/auto-any/). Browser and task automation that replays: every run is a signed receipt
 - [**langgraph-crosschain**](https://pypi.org/project/langgraph-crosschain/) · [source](https://github.com/karthyick/langgraph-crosschain). Direct node-to-node communication across separate LangGraph chains
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g4-dark-still.png"/>
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g4-light-still.png"/>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g4-dark.webp"/>
-  <img src="assets/film/g4-light.webp" width="100%" alt="Stage 4, keep what happened: the coins that are kept pass the last gate and roll back around the loop."/>
-</picture>
+**04 Keep what happened**
 
 - [**tracemaid**](https://pypi.org/project/tracemaid/) · [source](https://github.com/karthyick/tracemaid). OpenTelemetry traces become Mermaid diagrams you can actually read
 - [**clinotes**](https://pypi.org/project/clinotes/) · [source](https://github.com/karthyick/clinotes). Git-native project memory for coding agents: decisions as Markdown, MCP-ready
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/line-still.png"/>
+  <img src="assets/film/line.webp" width="100%" alt=""/>
+</picture>
 
 ## Research and models
 
@@ -60,6 +48,11 @@ An agent loop leaks tokens at every stage, and none of those stages is observabl
 
 **Domain SLM distillation**. Compressing large general models into small domain-specific ones. Same thesis as the packages: the same answer for less.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/line-still.png"/>
+  <img src="assets/film/line.webp" width="100%" alt=""/>
+</picture>
+
 ## Editor tools
 
 | VS Code extension | What it does | Installs |
@@ -68,17 +61,32 @@ An agent loop leaks tokens at every stage, and none of those stages is observabl
 | [**Code to Flowchart**](https://marketplace.visualstudio.com/items?itemName=krextensions.code-to-flowchart) | Turns the function under your cursor into an interactive flowchart | 2,573 |
 | [Code2Summarize](https://marketplace.visualstudio.com/items?itemName=krextensions.code2summarize) · [Code2PR](https://marketplace.visualstudio.com/items?itemName=krextensions.code2pr) · [Code2Assist](https://marketplace.visualstudio.com/items?itemName=krextensions.code2assist) · [Folder Structure Creator](https://marketplace.visualstudio.com/items?itemName=krextensions.folder-structure-creator) · [Shared Venv Activator](https://marketplace.visualstudio.com/items?itemName=krextensions.shared-venv-activator) · [Package to Flowchart](https://marketplace.visualstudio.com/items?itemName=krextensions.package-to-flowchart) | Six smaller editor tools | 232 |
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/line-still.png"/>
+  <img src="assets/film/line.webp" width="100%" alt=""/>
+</picture>
+
 ## Stack
 
 Python, PyTorch, LangChain, LangGraph, MCP, Ollama, Hugging Face, PEFT (LoRA, QLoRA), FAISS, pgvector, OpenTelemetry, MLflow. FastAPI, .NET, Node.js, Postgres, Redis, Docker, Kubernetes, Azure, AWS. React, TypeScript, Tailwind, three.js. The films on this page are rendered from `scene/index.html`.
 
 Certified: Azure AZ-900, AI-900, DP-900, PL-900. Executive PG in AI and ML.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/line-still.png"/>
+  <img src="assets/film/line.webp" width="100%" alt=""/>
+</picture>
+
 ## A year of commits
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="profile-3d-contrib/profile-night-rainbow.svg"/>
   <img src="profile-3d-contrib/profile-season.svg" width="100%" alt="3D contribution calendar for the last year"/>
+</picture>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/line-still.png"/>
+  <img src="assets/film/line.webp" width="100%" alt=""/>
 </picture>
 
 ## Find me

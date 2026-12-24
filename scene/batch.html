@@ -1,13 +1,12 @@
 <!doctype html><meta charset="utf-8"><title>batch</title>
 <body style="margin:0"><script>
-// Renders every set in turn: batch.html?sets=hero-light,g1-dark  (default: all ten)
-const all = ['hero','g1','g2','g3','g4'].flatMap(s => ['light','dark'].map(t => s + '-' + t));
+// Renders every set in turn: batch.html?sets=hero,s1  (default: all five)
+const all = ['hero','stats','loop','line','avatar'];
 const sets = (new URLSearchParams(location.search).get('sets') || all.join(',')).split(',');
 (async () => {
   for (const set of sets) {
-    const [shot, theme] = set.split('-');
     const f = document.createElement('iframe'); f.width = 1280; f.height = 640; f.style.border = 0;
-    f.src = `index.html?theme=${theme}&shot=${shot}&post=1&n=${Date.now()}`;
+    f.src = `index.html?shot=${set}&post=1&n=${Date.now()}`;
     document.body.replaceChildren(f);
     await new Promise(r => { const id = setInterval(() => { if (f.contentDocument && f.contentDocument.title === 'done') { clearInterval(id); r(); } }, 200); });
     document.title = 'finished ' + set;

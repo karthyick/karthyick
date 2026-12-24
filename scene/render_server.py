@@ -2,8 +2,8 @@
 """Serve the scene and save the frames it posts.
 
   python3 scene/render_server.py [port]      (default 8765, localhost only)
-Open  http://127.0.0.1:8765/index.html?theme=light&shot=hero&post=1  in a browser:
-frames land in scene/out/<shot>-<theme>/f0000.png ...
+Open  http://127.0.0.1:8765/index.html?shot=hero&post=1  in a browser:
+frames land in scene/out/<shot>/f0000.png ...
 """
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out"
-SETS = {f"{shot}-{theme}" for shot in ("hero", "g1", "g2", "g3", "g4") for theme in ("light", "dark")}
+SETS = {"hero", "stats", "loop", "line", "avatar"}
 MAX_FRAMES = 2000
 PNG = b"\x89PNG\r\n\x1a\n"
 
