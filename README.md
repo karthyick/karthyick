@@ -1,6 +1,8 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg"/>
-  <img src="assets/hero-light.svg" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. Tokens enter an agent loop of four stages (shrink what goes in, don't call twice, run it the same way twice, keep what happened) and get fewer at each one. What is kept feeds the next task."/>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/hero-dark-still.png"/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/hero-light-still.png"/>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/film/hero-dark.webp"/>
+  <img src="assets/film/hero-light.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A 3D film: tokens roll as coins along a looped track through four gates (shrink what goes in, don't call twice, run it the same way twice, keep what happened). Fewer leave each gate, and what is kept rolls back to warm the next task."/>
 </picture>
 
 Lead AI/ML Engineer at Appian, in Chennai. **8 PyPI packages** with 28K+ downloads, **8 VS Code extensions** with 5.6K+ installs, the **EFA paper** (96.2% all-pass on MT-Bench), and a 24.5M-parameter LLM trained from scratch.
@@ -10,8 +12,10 @@ Lead AI/ML Engineer at Appian, in Chennai. **8 PyPI packages** with 28K+ downloa
 An agent loop leaks tokens at every stage, and none of those stages is observable by default. Each package below is one stage made cheap, or made visible, and they compose. Most agent stacks throw the run away. This one feeds it back.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stage-1-shrink-dark.svg"/>
-  <img src="assets/stage-1-shrink-light.svg" width="100%" alt="Stage 1, shrink what goes in: a row of twenty token bars shrinks to six."/>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g1-dark-still.png"/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g1-light-still.png"/>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g1-dark.webp"/>
+  <img src="assets/film/g1-light.webp" width="100%" alt="Stage 1, shrink what goes in: coins reach the first gate and many lift away before the model."/>
 </picture>
 
 - [**context-rainbow**](https://pypi.org/project/context-rainbow/) · [source](https://github.com/karthyick/context-rainbow). Color-aware context routing: progressive knowledge loading, not bulk stuffing
@@ -19,23 +23,29 @@ An agent loop leaks tokens at every stage, and none of those stages is observabl
 - [**rubricon**](https://pypi.org/project/rubricon/). Specification-first generation: write the rubric, then generate against it
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stage-2-cache-dark.svg"/>
-  <img src="assets/stage-2-cache-light.svg" width="100%" alt="Stage 2, don't call twice: the first request travels to the model, the second similar one is answered by the cache."/>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g2-dark-still.png"/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g2-light-still.png"/>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g2-dark.webp"/>
+  <img src="assets/film/g2-light.webp" width="100%" alt="Stage 2, don't call twice: repeated coins lift away at the second gate, answered from cache."/>
 </picture>
 
 - [**semantic-llm-cache**](https://pypi.org/project/semantic-llm-cache/) · [source](https://github.com/karthyick/prompt-cache). Cache by meaning, not by string: one decorator, 20 to 40% of calls never leave
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stage-3-replay-dark.svg"/>
-  <img src="assets/stage-3-replay-light.svg" width="100%" alt="Stage 3, run it the same way twice: a run draws a path and leaves a receipt, and the second run follows the same path."/>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g3-dark-still.png"/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g3-light-still.png"/>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g3-dark.webp"/>
+  <img src="assets/film/g3-light.webp" width="100%" alt="Stage 3, run it the same way twice: the third gate glows as a run passes the same way again."/>
 </picture>
 
 - [**auto-any**](https://pypi.org/project/auto-any/). Browser and task automation that replays: every run is a signed receipt
 - [**langgraph-crosschain**](https://pypi.org/project/langgraph-crosschain/) · [source](https://github.com/karthyick/langgraph-crosschain). Direct node-to-node communication across separate LangGraph chains
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/stage-4-keep-dark.svg"/>
-  <img src="assets/stage-4-keep-light.svg" width="100%" alt="Stage 4, keep what happened: four trace spans rearrange into a diagram of connected steps."/>
+  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g4-dark-still.png"/>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/film/g4-light-still.png"/>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/film/g4-dark.webp"/>
+  <img src="assets/film/g4-light.webp" width="100%" alt="Stage 4, keep what happened: the coins that are kept pass the last gate and roll back around the loop."/>
 </picture>
 
 - [**tracemaid**](https://pypi.org/project/tracemaid/) · [source](https://github.com/karthyick/tracemaid). OpenTelemetry traces become Mermaid diagrams you can actually read
@@ -59,7 +69,7 @@ An agent loop leaks tokens at every stage, and none of those stages is observabl
 
 ## Stack
 
-Python, PyTorch, LangChain, LangGraph, MCP, Ollama, Hugging Face, PEFT (LoRA, QLoRA), FAISS, pgvector, OpenTelemetry, MLflow. FastAPI, .NET, Node.js, Postgres, Redis, Docker, Kubernetes, Azure, AWS. React, TypeScript, Tailwind, three.js.
+Python, PyTorch, LangChain, LangGraph, MCP, Ollama, Hugging Face, PEFT (LoRA, QLoRA), FAISS, pgvector, OpenTelemetry, MLflow. FastAPI, .NET, Node.js, Postgres, Redis, Docker, Kubernetes, Azure, AWS. React, TypeScript, Tailwind, three.js. The films on this page are rendered from `scene/index.html`.
 
 Certified: Azure AZ-900, AI-900, DP-900, PL-900. Executive PG in AI and ML.
 
