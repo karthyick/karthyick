@@ -192,7 +192,7 @@ if (SHOT === 'stats') {
       ctx.globalAlpha = a; ctx.textAlign = 'left';
       ctx.font = `800 58px ${SANS}`; ctx.letterSpacing = '-3px';
       const g = ctx.createLinearGradient(x, 0, x + 220, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(1, j % 2 ? '#c9b6ff' : '#b8f4ff'); ctx.fillStyle = g;
-      ctx.fillText(decode(v, pr, t * 24 + j * 5, '0123456789'), x, 112);
+      ctx.fillText(countUp(v, pr), x, 112);
       ctx.font = `500 12.5px ${MONO}`; ctx.letterSpacing = '1.3px'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(l, x + 2, 146);
       const lg = ctx.createLinearGradient(x, 0, x + 250, 0); lg.addColorStop(0, CYH); lg.addColorStop(1, VIH);
       ctx.fillStyle = lg; ctx.fillRect(x + 2, 160, 250 * ease(clamp((k - 0.04 - j * 0.05) / 0.18)), 1.5);
@@ -250,6 +250,11 @@ if (SHOT === 'line') {
 }
 
 // text that resolves out of noise, left to right
+// a number counts up to its value and never shows a figure above it
+function countUp(str, pr) {
+  const m = str.match(/^([\d,.]+)(.*)$/), num = parseFloat(m[1].replace(/,/g, '')), dec = (m[1].split('.')[1] || '').length, v = num * ease(clamp(pr));
+  return (dec ? v.toFixed(dec) : Math.round(v).toLocaleString('en-US')) + m[2];
+}
 function decode(str, pr, tick, pool = 'ABCDEFGHKLMNPRSTXYZ0123456789#%$') {
   const n = str.length, done = Math.floor(n * clamp(pr) + 0.0001); let o = '';
   for (let i = 0; i < n; i++) o += i < done || str[i] === ' ' || str[i] === '.' ? str[i] : pool[Math.floor(hash(i * 7.3 + Math.floor(tick / 2)) * pool.length)];
