@@ -5,9 +5,9 @@
   <img src="assets/film/hero-light.webp" width="100%" alt="Karthick Raja M. Applied LLM research, built for production. A 3D film: tokens roll as coins along a looped track through four gates (shrink what goes in, don't call twice, run it the same way twice, keep what happened). Fewer leave each gate, and what is kept rolls back to warm the next task."/>
 </picture>
 
-Lead AI/ML Engineer at Appian, in Chennai. **8 PyPI packages** with 28K+ downloads, **8 VS Code extensions** with 5.6K+ installs, the **EFA paper** (96.2% all-pass on MT-Bench), and a 24.5M-parameter LLM trained from scratch.
+Lead AI/ML Engineer at Appian, in Chennai. **9 PyPI packages** with 30K+ downloads, **8 VS Code extensions** with 5.6K+ installs, the **EFA paper** (96.2% all-pass on MT-Bench), and a 24.5M-parameter LLM trained from scratch.
 
-## Eight packages, one loop
+## Nine packages, one loop
 
 An agent loop leaks tokens at every stage, and none of those stages is observable by default. Each package below is one stage made cheap, or made visible, and they compose. Most agent stacks throw the run away. This one feeds it back.
 
@@ -21,6 +21,7 @@ An agent loop leaks tokens at every stage, and none of those stages is observabl
 - [**context-rainbow**](https://pypi.org/project/context-rainbow/) · [source](https://github.com/karthyick/context-rainbow). Color-aware context routing: progressive knowledge loading, not bulk stuffing
 - [**distill-json**](https://pypi.org/project/distill-json/) · [source](https://github.com/karthyick/DISTILL). Lossless JSON compression for LLM payloads: 60 to 85% token reduction, 6.6× ratio
 - [**rubricon**](https://pypi.org/project/rubricon/). Specification-first generation: write the rubric, then generate against it
+- [**tokless**](https://pypi.org/project/tokless/). Lossless token compression for knowledge docs and agent skills: fewer tokens in, the exact original back
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/film/g2-dark-still.png"/>
