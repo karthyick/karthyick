@@ -82,16 +82,23 @@ function rainHome(p, k, out) {
 }
 const newRain = () => ({ rx: (rnd() * 2 - 1) * halfW * 1.25, ry: rnd(), rz: -7 + 8 * rnd(), rsp: 1 + Math.floor(rnd() * 3), gi: Math.floor(rnd() * 64), ph: rnd() * TAU, d2: rnd() });
 
-// ---------- portrait points (made from the photo once; the photo itself is not in the repo)
+// ---------- token funnel: a wide mouth of tokens spirals down nine arms into one thin bright stream
 let faceData = [];
-if (SHOT === 'hero' || SHOT === 'avatar') faceData = await (await fetch('./portrait.json')).json();
+if (SHOT === 'hero' || SHOT === 'avatar') {
+  for (let i = 0; i < 12000; i++) {
+    if (rnd() < 0.07) { faceData.push([(rnd() - 0.5) * 0.03, -0.42 - rnd() * 0.58, 0.55, 1, (rnd() - 0.5) * 0.03]); continue; }
+    const u = rnd(), arm = Math.floor(rnd() * 9), r = 0.03 + 0.95 * Math.pow(1 - u, 2.2);
+    const a = arm / 9 * TAU + u * 5.5 + (rnd() - 0.5) * 0.5 * (1 - u);
+    faceData.push([Math.cos(a) * r, 1 - u * 1.42, 0.3 + 0.3 * u, u, Math.sin(a) * r]);
+  }
+}
 
 let dust, update, overlay = () => {};
 const tmp3 = [0, 0, 0];
 
 function buildFace(cxPx, cyPx, halfPx) {
   const S = halfPx / UPX, cx = wx(cxPx), cy = wy(cyPx);
-  return faceData.map(([x, y, v, e]) => Object.assign(newRain(), { fx: x * S, fy: y * S, fz: (v - 0.45) * 0.5 * S + e * 0.12 * S, v, e, yn: (1 - y) / 2, xn: (x + 1) / 2, cx, cy }));
+  return faceData.map(([x, y, v, e, z]) => Object.assign(newRain(), { fx: x * S, fy: y * S, fz: z * S, v, e, yn: (1 - y) / 2, xn: (x + 1) / 2, cx, cy }));
 }
 function faceSet(i, p, k, e, yaw, sweep) {
   const c = Math.cos(yaw), s = Math.sin(yaw), X = p.fx * c - p.fz * s, Z = p.fx * s + p.fz * c;
@@ -113,7 +120,7 @@ if (SHOT === 'hero') {
     const ix = Math.round(px), iy = Math.round(py);
     if (img[(iy * W + ix) * 4 + 3] > 128) name.push(Object.assign(newRain(), { tx: wx(px + rnd() - 0.5), ty: wy(py + rnd() - 0.5), tz: (rnd() - 0.5) * 0.12, xn: clamp((px - 60) / 520), d: rnd() }));
   }
-  const face = buildFace(985, 300, 268), rain = Array.from({ length: 420 }, newRain);
+  const face = buildFace(985, 312, 236), rain = Array.from({ length: 420 }, newRain);
   dust = makeDust(name.length + face.length + rain.length);
   let textA = 0, typed = 0, pp = 0;
   update = k => {
@@ -127,7 +134,7 @@ if (SHOT === 'hero') {
         mix(4.2, 1.1, e), mix(0.32, 1.0, e) * (1 + 1.2 * hot), e < 0.5 ? q.gi : -1);
       dust.tint(i, q.xn * 0.9, 1.15, 0.25 + 0.6 * hot); i++;
     }
-    const yaw = 0.24 * Math.sin(T), fs = frac(p * 2.0 + 0.3) * 1.4 - 0.2;
+    const yaw = T, fs = frac(p * 2.0 + 0.3) * 1.4 - 0.2;
     for (const f of face) {
       const dl = 0.7 * f.yn + 0.3 * f.d2, e = ease(clamp((p - (0.10 + 0.18 * dl)) / 0.16)) * (1 - ease(clamp((p - (0.78 + 0.08 * dl)) / 0.14)));
       faceSet(i, f, k, e, yaw, fs); i++;
@@ -145,7 +152,7 @@ if (SHOT === 'hero') {
     if (n > 0 && n < TAG.length || (typed > 0.99 && Math.floor(t * 2) % 2 === 0)) { ctx.fillStyle = CYH; ctx.fillRect(66 + ctx.measureText(s).width, 434, 12, 26); }
     ctx.font = `500 13px ${MONO}`; ctx.letterSpacing = '1.2px'; let xx = 64;
     ROW.forEach((r, j) => {
-      const pr = clamp((textA - 0.15 - j * 0.12) / 0.5);
+      const pr = clamp((textA - 0.15 - j * 0.12) / 0.42);
       if (pr <= 0) return; ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.fillText(decode(r, pr, t * 24 + j * 9), xx, 506); xx += ctx.measureText(r).width + 34;
     });
@@ -174,7 +181,7 @@ if (SHOT === 'stats') {
     });
     dust.flush();
   };
-  const ST = [['26K+', 'PYPI DOWNLOADS'], ['9', 'PYPI PACKAGES'], ['5.6K+', 'VS CODE INSTALLS'], ['96.2%', 'MT-BENCH ALL-PASS · EFA']];
+  const ST = [['36K+', 'TOTAL DOWNLOADS'], ['9', 'PYPI PACKAGES'], ['8', 'VS CODE EXTENSIONS'], ['96.2%', 'MT-BENCH ALL-PASS · EFA']];
   overlay = (ctx, t) => {
     const k = t / LOOP;
     ST.forEach(([v, l], j) => {
