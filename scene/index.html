@@ -10,9 +10,9 @@ html,body{margin:0;background:#222}canvas{display:block}
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module">
 // Night Signal: profile films made of light on black.
-// hero   token rain writes the name and builds a portrait out of light points, then lets go
+// hero   token rain writes the name; a funnel of context narrows into one thin stream
 // stats  four numbers decode out of noise        loop  one stream through the four stages
-// line   a thin live divider                     avatar the point portrait alone
+// line   a thin live divider                     avatar the funnel alone
 // ?shot=hero|stats|loop|line|avatar  ?post=1 (send frames to the render server)  ?at=0.5 (freeze)
 import * as THREE from 'three';
 
@@ -120,7 +120,7 @@ if (SHOT === 'hero') {
     const ix = Math.round(px), iy = Math.round(py);
     if (img[(iy * W + ix) * 4 + 3] > 128) name.push(Object.assign(newRain(), { tx: wx(px + rnd() - 0.5), ty: wy(py + rnd() - 0.5), tz: (rnd() - 0.5) * 0.12, xn: clamp((px - 60) / 520), d: rnd() }));
   }
-  const face = buildFace(985, 312, 236), rain = Array.from({ length: 420 }, newRain);
+  const face = buildFace(975, 324, 220), rain = Array.from({ length: 420 }, newRain);
   dust = makeDust(name.length + face.length + rain.length);
   let textA = 0, typed = 0, pp = 0;
   update = k => {
@@ -145,6 +145,8 @@ if (SHOT === 'hero') {
   const TAG = 'Applied LLM research, built for production.', ROW = ['9 PYPI PACKAGES', '8 VS CODE EXTENSIONS', 'EFA PAPER', '24.5M-PARAM LLM'];
   overlay = (ctx, t) => {
     hud(ctx, 'KARTHYICK  //  APPLIED LLM RESEARCH', 'github.com/karthyick');
+    ctx.font = `500 11.5px ${MONO}`; ctx.letterSpacing = '1.3px'; ctx.globalAlpha = textA; ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.textAlign = 'right';
+    ctx.fillText('CONTEXT IN', 742, 122); ctx.fillText('DISTILL-JSON  60 TO 85% FEWER TOKENS OUT', 952, 528);
     ctx.globalAlpha = 1; ctx.textAlign = 'left';
     const n = Math.round(TAG.length * typed);
     ctx.font = `500 27px ${SANS}`; ctx.letterSpacing = '-0.4px'; ctx.fillStyle = '#ffffff';
@@ -181,14 +183,14 @@ if (SHOT === 'stats') {
     });
     dust.flush();
   };
-  const ST = [['36K+', 'TOTAL DOWNLOADS'], ['9', 'PYPI PACKAGES'], ['8', 'VS CODE EXTENSIONS'], ['96.2%', 'MT-BENCH ALL-PASS · EFA']];
+  const ST = [['36,190+', 'TOTAL DOWNLOADS'], ['9', 'PYPI PACKAGES'], ['8', 'VS CODE EXTENSIONS'], ['96.2%', 'MT-BENCH ALL-PASS · EFA']];
   overlay = (ctx, t) => {
     const k = t / LOOP;
     ST.forEach(([v, l], j) => {
       const x = 64 + j * 300, a = sm(0.02 + j * 0.05, 0.10 + j * 0.05, k) * (1 - sm(0.93, 0.99, k));
       const pr = clamp((k - 0.06 - j * 0.06) / 0.2) * (1 - sm(0.9, 0.96, k));
       ctx.globalAlpha = a; ctx.textAlign = 'left';
-      ctx.font = `800 68px ${SANS}`; ctx.letterSpacing = '-3px';
+      ctx.font = `800 58px ${SANS}`; ctx.letterSpacing = '-3px';
       const g = ctx.createLinearGradient(x, 0, x + 220, 0); g.addColorStop(0, '#ffffff'); g.addColorStop(1, j % 2 ? '#c9b6ff' : '#b8f4ff'); ctx.fillStyle = g;
       ctx.fillText(decode(v, pr, t * 24 + j * 5, '0123456789'), x, 112);
       ctx.font = `500 12.5px ${MONO}`; ctx.letterSpacing = '1.3px'; ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillText(l, x + 2, 146);
@@ -280,6 +282,7 @@ function paint(t) {
   ctx.filter = 'blur(26px)'; ctx.globalAlpha = 0.55; ctx.drawImage(gl, 0, 0, W, H);
   ctx.filter = 'none'; ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   overlay(ctx, t);
+  if (RAD) { ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect(1, 1, W - 2, H - 2, RAD - 1); ctx.stroke(); }
   ctx.restore();
 }
 function frame(i) { const t = i / FRAMES * LOOP; update(t / LOOP); renderer.render(scene, cam); paint(t); }
